@@ -1,11 +1,18 @@
 from __future__ import annotations
 
 import asyncio
+import json
+from pathlib import Path
+from typing import Any
 from urllib.parse import parse_qs, urlencode, urlsplit
 
 import httpx2
 import pytest
 
+from build_an_mcp_server.models import TextFileRead
+from build_an_mcp_server.secure_http import create_secure_app
+from build_an_mcp_server.workspace import WorkspaceAdapter
+from examples.ch07 import live_auth
 from examples.ch07.live_auth import (
     LabRejected,
     callback_code,
@@ -14,6 +21,7 @@ from examples.ch07.live_auth import (
     obtain_token,
     pinned_endpoint,
 )
+from tests.security.secure_helpers import SigningFixture, settings_for
 
 ISSUER = "https://book.example.auth0.com/"
 RESOURCE = "https://mcp.example.com/mcp"
@@ -142,3 +150,60 @@ def test_pkce_resource_and_no_token_output(
     output = capsys.readouterr()
     assert "secret-bearer-canary" not in output.out + output.err
     assert "one-use-code" not in output.out + output.err
+
+
+@pytest.mark.anyio
+async def test_refusal_template_has_an_allowed_control_and_denies_before_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    signer = SigningFixture()
+    reads: list[str] = []
+    responses: list[tuple[int, httpx2.Headers, bytes]] = []
+    original_read = WorkspaceAdapter.read_text
+    original_response = live_auth.bounded_response
+
+    def observed(
+        self: WorkspaceAdapter, root_id: str, relative_path: str, *, offset_bytes: int
+    ) -> TextFileRead:
+        reads.append(relative_path)
+        return original_read(self, root_id, relative_path, offset_bytes=offset_bytes)
+
+    async def record_response(
+        client: httpx2.AsyncClient, method: str, url: str, **kwargs: Any
+    ) -> tuple[int, httpx2.Headers, bytes]:
+        result = await original_response(client, method, url, **kwargs)
+        responses.append(result)
+        return result
+
+    monkeypatch.setattr(WorkspaceAdapter, "read_text", observed)
+    monkeypatch.setattr(live_auth, "bounded_response", record_response)
+    app = create_secure_app(
+        settings_for(tmp_path),
+        transport=httpx2.MockTransport(lambda _: httpx2.Response(200, json=signer.jwks())),
+    )
+    server = "http://127.0.0.1:8000/mcp"
+    async with (
+        app.router.lifespan_context(app),
+        httpx2.AsyncClient(transport=httpx2.ASGITransport(app=app)) as http,
+    ):
+        # This deliberately valid token must defeat the expected-refusal assertion.
+        with pytest.raises(LabRejected, match="refusal_outcome"):
+            await live_auth.refusal(http, server, signer.token(), 401)
+        status, _, body = responses[-1]
+        assert status == 200
+        assert json.loads(body)["result"]["structuredContent"]["content"] == "approved\n"
+        assert reads == ["canary.txt"]
+        reads.clear()
+
+        assert (
+            await live_auth.refusal(http, server, signer.token(scope="workspace:probe"), 403) == 403
+        )
+        assert (
+            await live_auth.refusal(
+                http, server, signer.token(aud="https://mcp.example.com/other"), 401
+            )
+            == 401
+        )
+        assert reads == []
+        assert [status for status, _, _ in responses] == [200, 403, 401]
+        assert all(b"approved" not in body for _, _, body in responses[1:])

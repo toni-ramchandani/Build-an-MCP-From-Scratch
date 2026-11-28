@@ -32,16 +32,19 @@ requires actual issuer/client compatibility verification. The
 callback and observation procedure; its external run remains separate evidence.
 
 Key delivery permits no redirects, a 64 KiB uncompressed document, and at most
-eight supported RSA public keys. Network timeout is two seconds; retrieval has
-a three-second overall cooperative deadline. Default key freshness is 60
+eight supported RSA public keys. The two-second timeout applies separately to
+connection, read, write and pool waits. A three-second cooperative cancellation
+scope starts after the key-cache lock is acquired; it cannot forcibly interrupt
+synchronous JSON decoding or key construction. Default key freshness is 60
 seconds and refresh spacing is five seconds. No stale-key extension or
 individual-token revocation is implemented. Fresh cached keys remain usable
 until their deadline.
 
 Default work limits are 16 active HTTP requests, four authenticated requests
-per process, and one per verified `(issuer, subject)`. There is no waiting
-queue. A five-second request deadline does not forcibly terminate synchronous
-workers; accounting stays occupied until they finish. These are application
+per process, and one per verified `(issuer, subject)`. Authenticated admission
+does not queue requests waiting for these work slots. Requests can still wait
+on the signing-key cache lock. A five-second request deadline does not forcibly
+terminate synchronous workers; accounting stays occupied until they finish. These are application
 starting points, not measured throughput or distributed quotas.
 
 Approval JSON contains exactly `generation`, `files`, and `excluded`.

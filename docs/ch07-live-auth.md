@@ -150,6 +150,13 @@ no-adapter-entry assertions as separate evidence. Expiry, key rotation,
 dependency failures and worker accounting retain their existing controlled
 tests; additional live cases must be recorded when run.
 
+The raw refusal requests carry the same protocol version in their HTTP header
+and request metadata, along with client capabilities and implementation identity.
+A deterministic regression sends this exact request template with an allowed
+token, checks the returned canary and adapter entry, then changes only the
+credential to exercise scope and resource refusals without another read.
+An earlier authentication rejection must not hide an invalid MCP request.
+
 ## Finish and accept the candidate
 
 Check all three new JSON records and the deterministic verifier result against

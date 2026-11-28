@@ -328,6 +328,14 @@ async def refusal(client: httpx2.AsyncClient, server: str, token: str, expected:
             "id": 71,
             "method": "tools/call",
             "params": {
+                "_meta": {
+                    "io.modelcontextprotocol/protocolVersion": PROTOCOL,
+                    "io.modelcontextprotocol/clientCapabilities": {},
+                    "io.modelcontextprotocol/clientInfo": {
+                        "name": "chapter-seven-live-auth",
+                        "version": "0.2.0",
+                    },
+                },
                 "name": "read_workspace_text",
                 "arguments": {"root_id": "root-1", "relative_path": "canary.txt"},
             },

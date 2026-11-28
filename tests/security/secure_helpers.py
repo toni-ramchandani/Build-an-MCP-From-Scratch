@@ -34,7 +34,7 @@ class ExplicitSecuritySettings(SecuritySettings):
 def settings_for(tmp_path: Path, **changes: object) -> SecuritySettings:
     root = tmp_path / "corpus"
     root.mkdir(exist_ok=True)
-    (root / "canary.txt").write_text("approved\n", encoding="utf-8")
+    (root / "canary.txt").write_bytes(b"approved\n")
     approval = tmp_path / "approval.json"
     approval.write_text(
         json.dumps(
