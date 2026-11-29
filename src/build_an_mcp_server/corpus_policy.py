@@ -96,5 +96,5 @@ def validate_corpus(root: Path, approval_file: Path) -> str:
         if observed != set(files):
             raise ValueError()
         return generation
-    except (OSError, ValueError, TypeError, KeyError) as exc:
+    except (OSError, ValueError, TypeError, KeyError, RecursionError) as exc:
         raise CorpusRejected("The candidate corpus does not match its approval policy.") from exc

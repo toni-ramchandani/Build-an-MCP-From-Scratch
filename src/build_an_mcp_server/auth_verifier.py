@@ -54,9 +54,16 @@ class JwtVerifier:
             self._refresh_after = now + self.settings.jwks_refresh_seconds
             try:
                 with anyio.fail_after(3):
-                    async with self.client.stream("GET", str(self.settings.jwks_url)) as response:
+                    async with self.client.stream(
+                        "GET",
+                        str(self.settings.jwks_url),
+                    ) as response:
                         response.raise_for_status()
-                        if response.headers.get("content-encoding", "identity") != "identity":
+                        encoding = response.headers.get(
+                            "content-encoding",
+                            "identity",
+                        )
+                        if encoding != "identity":
                             raise ValueError("compressed key response")
                         if response.status_code != 200:
                             raise ValueError("unexpected key response")
@@ -66,7 +73,13 @@ class JwtVerifier:
                                 raise ValueError("key response too large")
                             data.extend(chunk)
                     keys = self._parse_keys(json.loads(data))
-            except (httpx2.HTTPError, TimeoutError, ValueError, jwt.PyJWTError) as exc:
+            except (
+                httpx2.HTTPError,
+                TimeoutError,
+                ValueError,
+                jwt.PyJWTError,
+                RecursionError,
+            ) as exc:
                 logger.warning("verification_dependency_unavailable")
                 raise KeyServiceUnavailable() from exc
             self._keys = keys
@@ -168,5 +181,12 @@ class JwtVerifier:
             )
         except KeyServiceUnavailable:
             return None
-        except (jwt.PyJWTError, ValueError, TypeError, KeyError, OverflowError):
+        except (
+            jwt.PyJWTError,
+            ValueError,
+            TypeError,
+            KeyError,
+            OverflowError,
+            RecursionError,
+        ):
             return None
