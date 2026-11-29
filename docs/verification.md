@@ -69,8 +69,11 @@ allowlist, or a Chromium binary and allowed origins).
 
 ## Known limitations
 
-- On platforms without symbolic-link support (for example, some Windows
-  configurations), the symlink workspace test is skipped rather than failed.
+- On Windows, the corpus security test requires permission to create symbolic
+  links. Enable Developer Mode or use a process with the required symbolic-link
+  privilege. Without it, fixture creation fails with `WinError 1314` before the
+  corpus rejection is tested. A separate workspace test skips when symbolic links
+  are unavailable. See [Python's Windows symlink requirements](https://docs.python.org/3.14/library/os.html#os.symlink).
 - Continuous integration runs Python 3.10, 3.12, and 3.14 on Linux; results on
   other interpreter or OS combinations are only established when that
   environment actually runs the checks.
