@@ -132,9 +132,10 @@ static production token scheme.
 Chapter 7 supplies a separate `build-an-mcp-server-secure` command with a real
 JWT verifier, approved-corpus validation, scope policy and bounded admission.
 Use [the secured configuration guide](docs/secured-http.md) for its explicit
-inputs and [the live-authentication lab](docs/ch07-live-auth.md) for a selected
-external issuer and pre-registered public client. The ordinary HTTP command
-above remains the local development path.
+inputs and [the Chapter 7 security walkthrough](docs/ch07-security-walkthrough.md)
+for an account-free loopback exercise using controlled signed tokens. A real
+issuer/client integration remains a separate requirement before external
+deployment. The ordinary HTTP command above remains the local development path.
 
 ## Run Inspector
 
