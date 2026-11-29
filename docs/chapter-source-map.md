@@ -226,7 +226,7 @@ actually launched and used the server.
 | Fixtures and ownership | `tests/security/secure_helpers.py`, `tests/security/test_security_ownership.py` | Signed tokens, explicit settings, cleanup and hostile-content checks |
 | Refusal and capacity evidence | `tests/security/test_security_boundaries.py` | Callback entry, header checks and separate admission ceilings |
 | Installed secure application | `scripts/secure_package_probe.py`, `scripts/verify_installed.py` | Installed code with controlled key delivery and console rejection |
-| Live issuer/client lab | `examples/ch07/live_auth.py`, `examples/ch07/start_secure.ps1`, `docs/ch07-live-auth.md` | Selected external Auth0 login, PKCE callback, network MCP read and sanitized observations |
+| Local security walkthrough | `examples/ch07/security_walkthrough.py`, `tests/security/test_security_walkthrough.py`, `docs/ch07-security-walkthrough.md` | Controlled signed tokens and JWKS; secured loopback MCP read through the existing diagnostic; refusal and recovery checks |
 
 Preserve `_parse_keys`, `IngressLimit`, `AuthenticatedAdmission`, the omitted
 claim checks and the application-construction code around selected excerpts.

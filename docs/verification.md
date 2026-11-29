@@ -56,9 +56,11 @@ and controlled trusted-key delivery through `scripts/secure_package_probe.py`.
 They establish installed construction and token enforcement, not a successful
 external login or a positive secure-console network journey.
 
-The separate [Chapter 7 live-authentication lab](ch07-live-auth.md) requires an
-external issuer, pre-registered public client and browser login. Its results
-are recorded independently; the deterministic verifier does not run that flow.
+The [Chapter 7 security walkthrough](ch07-security-walkthrough.md) exercises the
+secured application over a real loopback socket with controlled signed tokens
+and key delivery. It runs the existing diagnostic client as a separate process.
+Its network and refusal tests are included in the deterministic suite. Actual
+issuer/client login and token acquisition remain separate, unexecuted evidence.
 
 ## Live integration tests
 
